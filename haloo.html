@@ -1,0 +1,381 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tic Tac Toe</title>
+
+<style>
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #101522;
+    color: white;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+}
+
+.container {
+    width: 100%;
+    max-width: 400px;
+    text-align: center;
+}
+
+h1 {
+    font-size: 32px;
+    margin-bottom: 10px;
+}
+
+.subtitle {
+    color: #aaa;
+    margin-bottom: 25px;
+}
+
+.score {
+    display: flex;
+    justify-content: space-around;
+    margin-bottom: 20px;
+    background: #202a3d;
+    padding: 15px;
+    border-radius: 12px;
+}
+
+.board {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+}
+
+.cell {
+    aspect-ratio: 1;
+    background: #202a3d;
+    border: 2px solid #35445e;
+    border-radius: 12px;
+    color: white;
+    font-size: 55px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.cell:active {
+    background: #35445e;
+}
+
+.cell.x {
+    color: #45b5ff;
+}
+
+.cell.o {
+    color: #ff647c;
+}
+
+#status {
+    margin: 22px 0;
+    font-size: 17px;
+}
+
+button.action {
+    background: #5865f2;
+    color: white;
+    border: none;
+    padding: 13px 25px;
+    border-radius: 10px;
+    font-size: 16px;
+    cursor: pointer;
+}
+
+/* JUMPSCARE FULLSCREEN */
+#scareScreen {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    background: black;
+    justify-content: center;
+    align-items: center;
+}
+
+#scareScreen.show {
+    display: flex;
+}
+
+#scareScreen video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+</style>
+</head>
+
+<body>
+
+<!-- GAME -->
+<div class="container" id="gameScreen">
+
+    <h1>⭕ TIC TAC TOE ❌</h1>
+    <p class="subtitle">Ayo menangkan permainan!</p>
+
+    <div class="score">
+        <div>YOU<br><b id="playerScore">0</b></div>
+        <div>BOT<br><b id="botScore">0</b></div>
+    </div>
+
+    <div class="board" id="board">
+        <button class="cell" data-index="0"></button>
+        <button class="cell" data-index="1"></button>
+        <button class="cell" data-index="2"></button>
+        <button class="cell" data-index="3"></button>
+        <button class="cell" data-index="4"></button>
+        <button class="cell" data-index="5"></button>
+        <button class="cell" data-index="6"></button>
+        <button class="cell" data-index="7"></button>
+        <button class="cell" data-index="8"></button>
+    </div>
+
+    <p id="status">Giliran kamu! (X)</p>
+
+    <button class="action" onclick="resetGame()">
+        Main Lagi
+    </button>
+
+</div>
+
+<!-- VIDEO JUMPSCARE -->
+<div id="scareScreen">
+
+    <video id="scareVideo"
+           playsinline
+           preload="auto"
+           loop>
+        <source src="wkwk.mp4" type="video/mp4">
+    </video>
+
+</div>
+
+<script>
+
+const cells = document.querySelectorAll(".cell");
+const statusText = document.getElementById("status");
+
+let board = Array(9).fill("");
+let gameActive = true;
+let playerScore = 0;
+let botScore = 0;
+
+const wins = [
+    [0,1,2], [3,4,5], [6,7,8],
+    [0,3,6], [1,4,7], [2,5,8],
+    [0,4,8], [2,4,6]
+];
+
+// PEMAIN
+cells.forEach(cell => {
+
+    cell.addEventListener("click", () => {
+
+        const index = Number(cell.dataset.index);
+
+        if (!gameActive || board[index]) return;
+
+        makeMove(index, "X");
+
+        if (checkResult()) return;
+
+        gameActive = false;
+
+        statusText.textContent = "Komputer sedang berpikir...";
+
+        setTimeout(() => {
+
+            botMove();
+
+            if (!checkResult()) {
+                gameActive = true;
+                statusText.textContent = "Giliran kamu! (X)";
+            }
+
+        }, 500);
+
+    });
+
+});
+
+// GERAKAN
+function makeMove(index, symbol) {
+
+    board[index] = symbol;
+
+    cells[index].textContent = symbol;
+
+    cells[index].classList.add(symbol.toLowerCase());
+
+}
+
+// BOT
+function botMove() {
+
+    let available = board
+        .map((value, index) => value === "" ? index : -1)
+        .filter(index => index !== -1);
+
+    if (!available.length) return;
+
+    let move = findBestMove("O");
+
+    if (move === -1) {
+        move = findBestMove("X");
+    }
+
+    if (move === -1) {
+
+        move = available[
+            Math.floor(Math.random() * available.length)
+        ];
+
+    }
+
+    makeMove(move, "O");
+
+}
+
+// MENCARI LANGKAH TERBAIK
+function findBestMove(symbol) {
+
+    for (const combo of wins) {
+
+        const values = combo.map(i => board[i]);
+
+        if (
+            values.filter(v => v === symbol).length === 2 &&
+            values.includes("")
+        ) {
+
+            return combo[values.indexOf("")];
+
+        }
+
+    }
+
+    return -1;
+
+}
+
+// CEK HASIL
+function checkResult() {
+
+    for (const combo of wins) {
+
+        const [a,b,c] = combo;
+
+        if (
+            board[a] &&
+            board[a] === board[b] &&
+            board[a] === board[c]
+        ) {
+
+            if (board[a] === "X") {
+
+                playerScore++;
+
+                document.getElementById("playerScore").textContent = playerScore;
+
+                finishGame("Kamu menang!");
+
+            } else {
+
+                botScore++;
+
+                document.getElementById("botScore").textContent = botScore;
+
+                finishGame("Komputer menang!");
+
+            }
+
+            return true;
+
+        }
+
+    }
+
+    if (board.every(cell => cell !== "")) {
+
+        finishGame("Permainan seri!");
+
+        return true;
+
+    }
+
+    return false;
+
+}
+
+// PERMAINAN SELESAI - LANGSUNG JUMPSCARE
+function finishGame(message) {
+
+    gameActive = false;
+
+    statusText.textContent = message;
+
+    cells.forEach(cell => cell.disabled = true);
+
+    playScare();
+
+}
+
+// MEMUTAR JUMPSCARE
+function playScare() {
+
+    const screen = document.getElementById("scareScreen");
+
+    const video = document.getElementById("scareVideo");
+
+    screen.classList.add("show");
+
+    video.currentTime = 0;
+
+    video.muted = false;
+
+    video.play().catch(() => {
+
+        video.muted = true;
+
+        video.play();
+
+    });
+
+}
+
+// RESET GAME
+function resetGame() {
+
+    board = Array(9).fill("");
+
+    gameActive = true;
+
+    cells.forEach(cell => {
+
+        cell.textContent = "";
+
+        cell.disabled = false;
+
+        cell.classList.remove("x", "o");
+
+    });
+
+    statusText.textContent = "Giliran kamu! (X)";
+
+}
+
+</script>
+
+</body>
+</html>
