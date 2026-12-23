@@ -93,7 +93,6 @@ button.action {
     cursor: pointer;
 }
 
-/* JUMPSCARE FULLSCREEN */
 #scareScreen {
     display: none;
     position: fixed;
@@ -118,7 +117,6 @@ button.action {
 
 <body>
 
-<!-- GAME -->
 <div class="container" id="gameScreen">
 
     <h1>⭕ TIC TAC TOE ❌</h1>
@@ -149,7 +147,6 @@ button.action {
 
 </div>
 
-<!-- VIDEO JUMPSCARE -->
 <div id="scareScreen">
 
     <video id="scareVideo"
@@ -177,7 +174,6 @@ const wins = [
     [0,4,8], [2,4,6]
 ];
 
-// PEMAIN
 cells.forEach(cell => {
 
     cell.addEventListener("click", () => {
@@ -209,7 +205,6 @@ cells.forEach(cell => {
 
 });
 
-// GERAKAN
 function makeMove(index, symbol) {
 
     board[index] = symbol;
@@ -220,7 +215,6 @@ function makeMove(index, symbol) {
 
 }
 
-// BOT
 function botMove() {
 
     let available = board
@@ -247,7 +241,6 @@ function botMove() {
 
 }
 
-// MENCARI LANGKAH TERBAIK
 function findBestMove(symbol) {
 
     for (const combo of wins) {
@@ -269,7 +262,6 @@ function findBestMove(symbol) {
 
 }
 
-// CEK HASIL
 function checkResult() {
 
     for (const combo of wins) {
@@ -318,7 +310,6 @@ function checkResult() {
 
 }
 
-// PERMAINAN SELESAI - LANGSUNG JUMPSCARE
 function finishGame(message) {
 
     gameActive = false;
@@ -331,7 +322,6 @@ function finishGame(message) {
 
 }
 
-// MEMUTAR JUMPSCARE
 function playScare() {
 
     const screen = document.getElementById("scareScreen");
@@ -354,7 +344,6 @@ function playScare() {
 
 }
 
-// RESET GAME
 function resetGame() {
 
     board = Array(9).fill("");
